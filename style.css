@@ -26,35 +26,39 @@
 html {
 	min-width: 320px;
 	min-height: 100%;
-	background: var(--cream);
+	background:
+		radial-gradient(ellipse at 12% 8%, rgb(226 216 194 / 34%), transparent 32rem),
+		radial-gradient(ellipse at 92% 48%, rgb(220 229 211 / 28%), transparent 34rem),
+		var(--cream);
 }
 
 body {
 	width: min(100% - 32px, 720px);
 	margin: 0 auto;
-	padding: 20px 0 44px;
+	padding: 30px 0 56px;
 	color: var(--ink);
 	background: var(--cream);
 	font-size: 16px;
-	line-height: 1.5;
+	line-height: 1.65;
 }
 
 header {
 	position: relative;
 	overflow: hidden;
-	margin-bottom: 18px;
-	padding: clamp(22px, 6vw, 36px);
+	margin-bottom: 24px;
+	padding: clamp(26px, 7vw, 44px);
 	border: 1px solid #eee7dc;
-	border-radius: 23px;
+	border-radius: 30px 18px 34px 20px;
 	background:
-		radial-gradient(ellipse at 92% 10%, rgb(222 229 211 / 75%), transparent 36%),
-		linear-gradient(135deg, #fffefa 15%, #f5f0e5 100%);
-	box-shadow: var(--shadow);
+		radial-gradient(ellipse at 91% 8%, rgb(222 229 211 / 82%), transparent 38%),
+		radial-gradient(ellipse at 7% 100%, rgb(237 222 197 / 36%), transparent 42%),
+		linear-gradient(135deg, #fffefa 10%, #f5f0e5 100%);
+	box-shadow: 0 12px 34px rgb(75 62 42 / 9%);
 }
 
 h1,
 header h1 {
-	margin: 0 0 6px;
+	margin: 0 0 10px;
 	color: #484338;
 	font-size: clamp(1.7rem, 7vw, 2.35rem);
 	font-weight: 700;
@@ -70,7 +74,7 @@ header p,
 
 main {
 	display: grid;
-	gap: 15px;
+	gap: 20px;
 	min-width: 0;
 }
 
@@ -80,16 +84,16 @@ main > section,
 #code-section,
 .list-code-panel {
 	min-width: 0;
-	padding: clamp(16px, 4vw, 23px);
+	padding: clamp(20px, 5vw, 29px);
 	border: 1px solid var(--line);
-	border-radius: 19px;
-	background: var(--paper);
-	box-shadow: 0 4px 16px rgb(75 62 42 / 4%);
+	border-radius: 23px 17px 25px 19px;
+	background: linear-gradient(145deg, #fffefa, #fffdf8);
+	box-shadow: 0 7px 22px rgb(75 62 42 / 6%);
 }
 
 h2,
 h3 {
-	margin: 0 0 12px;
+	margin: 0 0 16px;
 	color: #514b40;
 	font-size: 1.12rem;
 	line-height: 1.3;
@@ -98,7 +102,7 @@ h3 {
 form {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 10px;
+	gap: 13px;
 	align-items: stretch;
 	min-width: 0;
 }
@@ -107,10 +111,10 @@ input,
 select,
 textarea {
 	min-width: 0;
-	min-height: 50px;
-	padding: 12px 14px;
+	min-height: 56px;
+	padding: 14px 16px;
 	border: 1px solid #ded8cd;
-	border-radius: 13px;
+	border-radius: 16px 12px 17px 13px;
 	outline: none;
 	background: #fffefa;
 	color: var(--ink);
@@ -136,11 +140,11 @@ form select {
 }
 
 button {
-	min-height: 48px;
-	padding: 11px 17px;
+	min-height: 54px;
+	padding: 13px 21px;
 	border: 1px solid transparent;
-	border-radius: 13px;
-	background: var(--sage);
+	border-radius: 999px;
+	background: linear-gradient(135deg, #819477, var(--sage-dark));
 	color: #fff;
 	font: inherit;
 	font-weight: 650;
@@ -184,7 +188,7 @@ button[type="reset"]:hover,
 #list_code,
 input[name="list_code"],
 input[name="list-code"] {
-	min-height: 42px;
+	min-height: 46px;
 	padding: 9px 12px;
 	background: #f8f6f1;
 	font-size: .92rem;
@@ -206,10 +210,10 @@ ol {
 .item-row,
 .list-item {
 	display: flex;
-	min-height: 60px;
+	min-height: 70px;
 	align-items: center;
-	gap: 12px;
-	padding: 11px 3px;
+	gap: 15px;
+	padding: 15px 5px;
 	border-bottom: 1px solid #f0ece4;
 }
 
@@ -224,10 +228,10 @@ ol {
 li img,
 .category-image,
 .thumbnail {
-	width: 40px;
-	height: 40px;
-	flex: 0 0 40px;
-	border-radius: 12px;
+	width: 46px;
+	height: 46px;
+	flex: 0 0 46px;
+	border-radius: 15px 11px 17px 12px;
 	object-fit: cover;
 }
 
@@ -244,12 +248,26 @@ li span,
 	display: inline-flex;
 	align-items: center;
 	width: fit-content;
-	padding: 3px 9px;
+	padding: 5px 12px;
 	border-radius: 999px;
 	background: var(--sage-pale);
 	color: #5d7257;
 	font-size: .76rem;
 	font-weight: 650;
+}
+
+/* A gentle invitation keeps an empty list from feeling unfinished. */
+#items:empty::before,
+#item-list:empty::before,
+#list:empty::before {
+	display: block;
+	padding: 22px 18px;
+	border: 1px dashed #ded8cd;
+	border-radius: 20px 14px 22px 16px;
+	background: linear-gradient(135deg, #fbf8f0, #f7f5ee);
+	color: var(--muted);
+	text-align: center;
+	content: "Noch ist hier Platz für deine Einkaufsideen – füge den ersten Eintrag hinzu.";
 }
 
 .completed,
@@ -285,17 +303,18 @@ li[data-done="true"] button {
 @media (max-width: 520px) {
 	body {
 		width: min(100% - 24px, 720px);
-		padding-top: 11px;
-		padding-bottom: 28px;
+		padding-top: 16px;
+		padding-bottom: 38px;
 	}
 
 	header {
-		margin-bottom: 13px;
-		border-radius: 19px;
+		margin-bottom: 18px;
+		padding: 25px 21px;
+		border-radius: 26px 16px 28px 18px;
 	}
 
 	main {
-		gap: 12px;
+		gap: 16px;
 	}
 
 	main > section,
@@ -303,11 +322,11 @@ li[data-done="true"] button {
 	#list-code-section,
 	#code-section,
 	.list-code-panel {
-		border-radius: 17px;
+		border-radius: 21px 15px 23px 17px;
 	}
 
 	form {
-		gap: 9px;
+		gap: 12px;
 	}
 
 	form input,
@@ -324,7 +343,8 @@ li[data-done="true"] button {
 	#list > li,
 	.item-row,
 	.list-item {
-		gap: 9px;
+		gap: 12px;
+		padding: 14px 2px;
 	}
 }
 
