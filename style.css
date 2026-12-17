@@ -170,15 +170,40 @@ button:focus-visible {
 button[type="reset"],
 .secondary-button,
 #clear-completed,
+#clear-checked,
 [data-action="clear-completed"] {
 	border-color: #e6e0d5;
 	background: #f7f4ed;
 	color: #655f53;
 }
 
+#clear-completed,
+#clear-checked,
+[data-action="clear-completed"] {
+	width: fit-content;
+	min-height: 44px;
+	margin: 5px 0 5px 8px;
+	padding: 8px 15px;
+	font-size: .88rem;
+	white-space: nowrap;
+}
+
+#item-form button[type="submit"] {
+	flex: 0 1 auto;
+}
+
+#item-form #clear-checked {
+	min-height: 44px;
+	margin-inline-start: clamp(20px, 20%, 160px);
+	margin-block: 5px;
+	padding: 8px 14px;
+	font-size: .82rem;
+}
+
 button[type="reset"]:hover,
 .secondary-button:hover,
 #clear-completed:hover,
+#clear-checked:hover,
 [data-action="clear-completed"]:hover {
 	background: #eee9df;
 }
@@ -334,8 +359,19 @@ li[data-done="true"] button {
 		flex-basis: 100%;
 	}
 
-	form button {
-		width: 100%;
+	form button[type="submit"] {
+		width: auto;
+		flex: 1 1 150px;
+	}
+
+	#clear-completed,
+	#clear-checked,
+	[data-action="clear-completed"] {
+		width: fit-content;
+		min-height: 44px;
+		margin: 5px 0 5px 8px;
+		padding: 8px 12px;
+		font-size: .82rem;
 	}
 
 	#items > li,
