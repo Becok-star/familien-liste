@@ -1,0 +1,338 @@
+:root {
+	color-scheme: light;
+	font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	color: #443f36;
+	background: #f7f4ed;
+	font-synthesis: none;
+	text-rendering: optimizeLegibility;
+	--cream: #f7f4ed;
+	--paper: #fffefa;
+	--ink: #443f36;
+	--muted: #898477;
+	--line: #e9e3d8;
+	--sage: #71856b;
+	--sage-dark: #586d53;
+	--sage-pale: #edf1e9;
+	--clay: #b7775e;
+	--shadow: 0 8px 26px rgb(75 62 42 / 7%);
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	min-width: 320px;
+	min-height: 100%;
+	background: var(--cream);
+}
+
+body {
+	width: min(100% - 32px, 720px);
+	margin: 0 auto;
+	padding: 20px 0 44px;
+	color: var(--ink);
+	background: var(--cream);
+	font-size: 16px;
+	line-height: 1.5;
+}
+
+header {
+	position: relative;
+	overflow: hidden;
+	margin-bottom: 18px;
+	padding: clamp(22px, 6vw, 36px);
+	border: 1px solid #eee7dc;
+	border-radius: 23px;
+	background:
+		radial-gradient(ellipse at 92% 10%, rgb(222 229 211 / 75%), transparent 36%),
+		linear-gradient(135deg, #fffefa 15%, #f5f0e5 100%);
+	box-shadow: var(--shadow);
+}
+
+h1,
+header h1 {
+	margin: 0 0 6px;
+	color: #484338;
+	font-size: clamp(1.7rem, 7vw, 2.35rem);
+	font-weight: 700;
+	letter-spacing: -.045em;
+	line-height: 1.15;
+}
+
+header p,
+.subtitle {
+	margin: 0;
+	color: var(--muted);
+}
+
+main {
+	display: grid;
+	gap: 15px;
+	min-width: 0;
+}
+
+main > section,
+.card,
+#list-code-section,
+#code-section,
+.list-code-panel {
+	min-width: 0;
+	padding: clamp(16px, 4vw, 23px);
+	border: 1px solid var(--line);
+	border-radius: 19px;
+	background: var(--paper);
+	box-shadow: 0 4px 16px rgb(75 62 42 / 4%);
+}
+
+h2,
+h3 {
+	margin: 0 0 12px;
+	color: #514b40;
+	font-size: 1.12rem;
+	line-height: 1.3;
+}
+
+form {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	align-items: stretch;
+	min-width: 0;
+}
+
+input,
+select,
+textarea {
+	min-width: 0;
+	min-height: 50px;
+	padding: 12px 14px;
+	border: 1px solid #ded8cd;
+	border-radius: 13px;
+	outline: none;
+	background: #fffefa;
+	color: var(--ink);
+	font: inherit;
+	transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+input::placeholder,
+textarea::placeholder {
+	color: #a49d90;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+	border-color: #9baa91;
+	box-shadow: 0 0 0 3px rgb(113 133 107 / 15%);
+}
+
+form input,
+form select {
+	flex: 1 1 150px;
+}
+
+button {
+	min-height: 48px;
+	padding: 11px 17px;
+	border: 1px solid transparent;
+	border-radius: 13px;
+	background: var(--sage);
+	color: #fff;
+	font: inherit;
+	font-weight: 650;
+	cursor: pointer;
+	touch-action: manipulation;
+	transition: background 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+button:hover {
+	background: var(--sage-dark);
+	box-shadow: 0 4px 12px rgb(88 109 83 / 17%);
+}
+
+button:active {
+	transform: translateY(1px) scale(.985);
+}
+
+button:focus-visible {
+	outline: 3px solid rgb(113 133 107 / 35%);
+	outline-offset: 2px;
+}
+
+button[type="reset"],
+.secondary-button,
+#clear-completed,
+[data-action="clear-completed"] {
+	border-color: #e6e0d5;
+	background: #f7f4ed;
+	color: #655f53;
+}
+
+button[type="reset"]:hover,
+.secondary-button:hover,
+#clear-completed:hover,
+[data-action="clear-completed"]:hover {
+	background: #eee9df;
+}
+
+/* Keep the shared list code visible but visually secondary. */
+#list-code,
+#list_code,
+input[name="list_code"],
+input[name="list-code"] {
+	min-height: 42px;
+	padding: 9px 12px;
+	background: #f8f6f1;
+	font-size: .92rem;
+}
+
+#items,
+#item-list,
+#list,
+ul,
+ol {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+#items > li,
+#item-list > li,
+#list > li,
+.item-row,
+.list-item {
+	display: flex;
+	min-height: 60px;
+	align-items: center;
+	gap: 12px;
+	padding: 11px 3px;
+	border-bottom: 1px solid #f0ece4;
+}
+
+#items > li:last-child,
+#item-list > li:last-child,
+#list > li:last-child,
+.item-row:last-child,
+.list-item:last-child {
+	border-bottom: 0;
+}
+
+li img,
+.category-image,
+.thumbnail {
+	width: 40px;
+	height: 40px;
+	flex: 0 0 40px;
+	border-radius: 12px;
+	object-fit: cover;
+}
+
+li span,
+.item-name,
+.item-text {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.category,
+.category-badge,
+[data-category] {
+	display: inline-flex;
+	align-items: center;
+	width: fit-content;
+	padding: 3px 9px;
+	border-radius: 999px;
+	background: var(--sage-pale);
+	color: #5d7257;
+	font-size: .76rem;
+	font-weight: 650;
+}
+
+.completed,
+.done,
+li.completed,
+li[data-done="true"] {
+	color: #9a958a;
+}
+
+.completed .item-name,
+.completed .item-text,
+.done .item-name,
+.done .item-text,
+li.completed span,
+li[data-done="true"] span {
+	text-decoration: line-through;
+	text-decoration-color: #aaa497;
+}
+
+.completed button,
+.done button,
+li.completed button,
+li[data-done="true"] button {
+	flex: 0 0 auto;
+}
+
+#error,
+.error,
+[role="alert"] {
+	color: #a45e48;
+}
+
+@media (max-width: 520px) {
+	body {
+		width: min(100% - 24px, 720px);
+		padding-top: 11px;
+		padding-bottom: 28px;
+	}
+
+	header {
+		margin-bottom: 13px;
+		border-radius: 19px;
+	}
+
+	main {
+		gap: 12px;
+	}
+
+	main > section,
+	.card,
+	#list-code-section,
+	#code-section,
+	.list-code-panel {
+		border-radius: 17px;
+	}
+
+	form {
+		gap: 9px;
+	}
+
+	form input,
+	form select {
+		flex-basis: 100%;
+	}
+
+	form button {
+		width: 100%;
+	}
+
+	#items > li,
+	#item-list > li,
+	#list > li,
+	.item-row,
+	.list-item {
+		gap: 9px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		scroll-behavior: auto !important;
+		transition-duration: .01ms !important;
+	}
+}
