@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="de">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Geteilte Liste</title>
+</head>
+
+<body>
+    <main>
+        <h1>Geteilte Liste</h1>
+
+        <form id="list-form">
+            <label for="list-code">Gemeinsamer Listen-Code</label>
+            <input id="list-code" name="list-code" type="text" required autocomplete="off" pattern="[A-Za-z0-9_-]+"
+                title="Nur Buchstaben, Zahlen, Bindestriche und Unterstriche">
+            <button type="submit">Liste öffnen</button>
+        </form>
+
+        <p id="status" role="status" aria-live="polite"></p>
+
+        <section aria-labelledby="items-heading">
+            <h2 id="items-heading">Einträge</h2>
+            <form id="item-form">
+                <label for="item-name">Eintrag</label>
+                <input id="item-name" name="name" type="text" required maxlength="200">
+                <label for="item-category">Kategorie (optional)</label>
+                <select id="item-category" name="category">
+                    <option value="">Allgemein</option>
+                    <option value="Einkauf">Einkauf</option>
+                    <option value="Vorrat">Vorrat</option>
+                    <option value="Checkliste">Checkliste</option>
+                </select>
+                <button type="submit">Hinzufügen</button>
+            </form>
+
+            <button id="clear-checked" type="button" disabled>Erledigte löschen</button>
+            <ul id="items-list"></ul>
+        </section>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // Supabase-Projekt-URL und Publishable-Key aus den Projekteinstellungen.
+        const SUPABASE_URL = 'https://ocrwxbndhestingkeluh.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_QI4hBF6SGMPtscD6QE1rLg_W0nLjDTR';
+
+        const statusElement = document.querySelector('#status');
+        const listForm = document.querySelector('#list-form');
+        const listCodeInput = document.querySelector('#list-code');
+        const itemForm = document.querySelector('#item-form');
+        const itemNameInput = document.querySelector('#item-name');
+        const itemCategoryInput = document.querySelector('#item-category');
+        const itemsList = document.querySelector('#items-list');
+        const clearCheckedButton = document.querySelector('#clear-checked');
+
+        let supabaseClient;
+        let activeChannel;
+        let activeListCode = '';
+        let currentItems = [];
+
+        // Zeigt verständliche Status- und Fehlermeldungen direkt auf der Seite an.
+        function setStatus(message) {
+            statusElement.textContent = message;
+        }
+
+        // Rendert Einträge sicher als Text und verbindet Checkboxen sowie Löschknöpfe.
+        function renderItems() {
+            itemsList.replaceChildren();
+
+            for (const item of currentItems) {
+                const row = document.createElement('li');
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.checked = item.checked;
+                checkbox.setAttribute('aria-label', `${item.name} erledigt`);
+                checkbox.addEventListener('change', () => toggleItem(item.id, checkbox.checked));
+
+                const label = document.createElement('span');
+                label.textContent = `${item.name} (${item.category || 'Allgemein'})`;
+
+                const deleteButton = document.createElement('button');
+                deleteButton.type = 'button';
+                deleteButton.textContent = 'Löschen';
+                deleteButton.setAttribute('aria-label', `${item.name} löschen`);
+                deleteButton.addEventListener('click', () => deleteItem(item.id));
+
+                row.append(checkbox, label, deleteButton);
+                itemsList.append(row);
+            }
+
+            clearCheckedButton.disabled = !currentItems.some((item) => item.checked);
+        }
+
+        // Lädt die aktuelle Liste sortiert nach offen/erledigt und danach Erstellungszeit.
+        async function loadItems() {
+            if (!supabaseClient || !activeListCode) return;
+
+            const { data, error } = await supabaseClient
+                .from('items')
+                .select('id, list_code, name, category, checked, created_at')
+                .eq('list_code', activeListCode)
+                .order('checked', { ascending: true })
+                .order('created_at', { ascending: true });
+
+            if (error) {
+                setStatus(`Einträge konnten nicht geladen werden: ${error.message}`);
+                return;
+            }
+
+            currentItems = data;
+            renderItems();
+        }
+
+        // Fügt einen Eintrag zur aktiven Liste hinzu; eine leere Kategorie nutzt den DB-Standard.
+        async function addItem(event) {
+            event.preventDefault();
+            if (!supabaseClient || !activeListCode) {
+                setStatus('Öffne zuerst eine Liste mit ihrem gemeinsamen Code.');
+                return;
+            }
+
+            const name = itemNameInput.value.trim();
+            if (!name) return;
+
+            const newItem = { list_code: activeListCode, name };
+            if (itemCategoryInput.value) newItem.category = itemCategoryInput.value;
+
+            const { error } = await supabaseClient.from('items').insert(newItem);
+            if (error) {
+                setStatus(`Eintrag konnte nicht hinzugefügt werden: ${error.message}`);
+                return;
+            }
+
+            itemForm.reset();
+            setStatus('Eintrag hinzugefügt.');
+            await loadItems();
+        }
+
+        // Schaltet den Erledigt-Status des ausgewählten Eintrags in Supabase um.
+        async function toggleItem(itemId, checked) {
+            const { error } = await supabaseClient
+                .from('items')
+                .update({ checked })
+                .eq('id', itemId)
+                .eq('list_code', activeListCode);
+
+            if (error) {
+                setStatus(`Status konnte nicht geändert werden: ${error.message}`);
+                return;
+            }
+
+            await loadItems();
+        }
+
+        // Entfernt einen einzelnen Eintrag aus der aktiven Liste.
+        async function deleteItem(itemId) {
+            const { error } = await supabaseClient
+                .from('items')
+                .delete()
+                .eq('id', itemId)
+                .eq('list_code', activeListCode);
+
+            if (error) {
+                setStatus(`Eintrag konnte nicht gelöscht werden: ${error.message}`);
+                return;
+            }
+
+            await loadItems();
+        }
+
+        // Löscht alle erledigten Einträge der aktiven Liste in einer Datenbankoperation.
+        async function deleteCheckedItems() {
+            if (!supabaseClient || !activeListCode) return;
+
+            const { error } = await supabaseClient
+                .from('items')
+                .delete()
+                .eq('list_code', activeListCode)
+                .eq('checked', true);
+
+            if (error) {
+                setStatus(`Erledigte Einträge konnten nicht gelöscht werden: ${error.message}`);
+                return;
+            }
+
+            await loadItems();
+            setStatus('Alle erledigten Einträge wurden gelöscht.');
+        }
+
+        // Öffnet eine Liste, setzt ihre RLS-Header und startet den Realtime-Listener.
+        async function connectToList(listCode) {
+            if (!window.supabase) {
+                setStatus('Die Supabase-Bibliothek konnte nicht geladen werden. Prüfe deine Internetverbindung.');
+                return;
+            }
+            if (!SUPABASE_URL.startsWith('https://') || SUPABASE_URL.includes('YOUR_PROJECT_ID') ||
+                !SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY')) {
+                setStatus('Trage zuerst SUPABASE_URL und SUPABASE_ANON_KEY im Script ein.');
+                return;
+            }
+
+            if (activeChannel && supabaseClient) {
+                await supabaseClient.removeChannel(activeChannel);
+            }
+
+            activeListCode = listCode;
+            currentItems = [];
+            renderItems();
+            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+                global: { headers: { 'x-list-code': activeListCode } }
+            });
+
+            activeChannel = supabaseClient
+                .channel(`items-${activeListCode}`)
+                .on('postgres_changes', {
+                    event: '*',
+                    schema: 'public',
+                    table: 'items',
+                    filter: `list_code=eq.${activeListCode}`
+                }, () => loadItems())
+                .subscribe((status) => {
+                    if (status === 'SUBSCRIBED') {
+                        setStatus(`Verbunden mit Liste „${activeListCode}“.`);
+                        loadItems();
+                    } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+                        setStatus(`Realtime-Verbindung fehlgeschlagen (${status}). Prüfe Netzwerk, Realtime und RLS.`);
+                    }
+                });
+        }
+
+        // Initialisiert Formulare und übernimmt auf Wunsch ?list=CODE aus der URL.
+        function initializeApp() {
+            const initialListCode = new URLSearchParams(window.location.search).get('list');
+            if (initialListCode) listCodeInput.value = initialListCode;
+
+            listForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+                const listCode = listCodeInput.value.trim();
+                if (!/^[A-Za-z0-9_-]+$/.test(listCode)) {
+                    setStatus('Der Listen-Code darf nur Buchstaben, Zahlen, Bindestriche und Unterstriche enthalten.');
+                    return;
+                }
+
+                const url = new URL(window.location.href);
+                url.searchParams.set('list', listCode);
+                window.history.replaceState(null, '', url);
+                connectToList(listCode);
+            });
+            itemForm.addEventListener('submit', addItem);
+            clearCheckedButton.addEventListener('click', deleteCheckedItems);
+
+            if (initialListCode) {
+                listForm.requestSubmit();
+            } else {
+                setStatus('Gib einen gemeinsamen Code ein oder öffne die Seite mit ?list=CODE.');
+            }
+        }
+
+        initializeApp();
+    </script>
+</body>
+
+</html>
+
+</body>
+
+</html>
